@@ -1,0 +1,323 @@
+hey hi
+in this project what we are trying to do is integrating zomato with reels so that you can go liking reels and the hotels or resturants will be recommended to you on the basis of your liking
+
+->user will be able to see reels or can see food
+->food partner will be able to upload reels and food items
+
+first we will create backend apis like authentication part for the user like registration login and food partner k liye be yek api  
+so on and on....
+
+first we will create two folders frontend and backend
+
+and then use cd to go inside backend folder and then run npm init -y
+
+create server
+express
+
+create a source folder and then create app.js inside the src folder and one more file server.js file in root folder not inside the 
+
+app.js need is for creating the server and creating the routes not for running the server or starting the server 
+in server.js file we run the server
+(seperated)
+
+requiring the express and creating instance in app.js and then exporting from that file and requiring in server.js file
+
+now start your server in server file app.listen
+
+
+
+now create a dummy route "/" in the app.js file and test the api in postman!
+
+in postman go to new workspace and then give some name and create
++ you press and then put http://localhost:3000/
+hit this route and whatever the message you wanted to the server to respond will be shown in the postman.
+
+so by this we can conclude that the server is running properly and also the dummy route respoded as expected and now as soon as this happens we can connect our server to the database
+
+install mongoose first
+now we have to connect our database haina bhai??
+so we have create one more folder inside src called db inside that create a file nameddb.js this file is entirely cor connection to databse purpose.
+inside that file require mongoose and create a function inside that function connect the database use then for defining database connected successfully catch error if the connection is not succesful.
+
+ and then export but *not call the function here only*
+
+ now comeback to sever.js file and require whatever was exported there in server file and call the function
+
+ now as soon as we run the server we can see that server running in port 3000 and mongo Db connected message
+
+
+ now we can start creating authentication route for the user
+ so different file for this 
+ Routes folder inside that auth.routes.js
+
+ so to create a route in aut.routes.js we can make use of router first so get the express and router
+ inside the routes we created a posr route /user/register using router but the contorller that is the call back (req,res) should not be written here for that we would need another folder and file controllers
+ auth.controller.js
+
+ so now also for creating this route we need a user model ighht to know what are all the parameters i would require in this post route 
+ folder - models
+ file - user.model.js
+
+ now inside user.model.js obviously you would require mongoose to make the schema 
+ and then mention all the fielsds necessary as per needs and then also add timestamps why??
+ so your database will know when was the user created and when was the last time the user was edited all this record
+ and then creata amodel and export the model
+
+ now the model is ready which can be used to perform various operations..
+
+ go to auth.contorller.js
+ require the model you have just created and then define a function for registerUser and then destructure the data obtained like {fullName,email,password} from req.body but we cant read the data obtained in default so we have to make use of the middleware called express.json()
+in our app.js file and then come back to controller file and 
+
+find the user on the basis of mail and then password encryption and then cookie token. ye sab idar hi karna inside this function.
+
+1) destructure the data obtained in post rourte and then make use of the email and see or use findone function with userModel to check if the user is already registered then if the user is already registered set status 401 and use json message to say the user is already registered now waht if the user is not yet registered then...
+
+you have to create one but before creating the password cant be stored as it is so kya karna hash karo so we need two packages bcryptjs(so no need of salt and all which is there in bcrypt) and one more package to set the cookie the cookie-parser and then this should be required in app.js because will be using this as a midleware 
+bcrypt to be required in this file itself and then use await function and create the user as the password is alread hashed by using bcryptjs 
+
+after creating the user we should also set token rigt so for that we need jwt so install jwt and require and then jwt.sign with the password and JWT_SECRET which will be stored in .encv file so nmp i dotenv and then erquire it and then say process.env.JWT_SCRET in the secret space and then send the res.cookie and then finally use status code 201 and message to be user registered successfully and also send the user details to frontend part now the entire function is ready!!!
+
+
+but this function is not linked to post route which was created in auth.routes so what we will do is export all the controllers from this file and the require them in auth.routes and there after creating post route with /user/register mention this function so now it seems like the route jhas all the control i.e control passed back to the route...done 
+
+but now if we go to postan and add the route which we just created with raw and body selection and giving the details like password, email and name it should say user registered successfully but instead it sayd 401 not found because till now the server doesnt know that this api exist...so how dowe make the server know anbout this api
+
+so router ko app.js par import karo
+this is like makin the serer know that this route exists but we are also using
+app.use('/api/auth', authRoutes); what does this mean?
+
+this is prefix route so now if we say localhost:3000/api/auth/user/register then only this route will be hit...!!!!!!!!
+
+why do we need this because to make it more readable what is this it is an api the api is on what it is on authentication and the what authentication user what r you doing with user we are registering the user.
+
+now go to postman and cjheck if the route is hit 
+server running?? check first
+
+one more thing to check if the cookie is set in cookies section
+register user is done!!
+
+
+now login
+
+go to the controller and fill the function loginUser
+in similar way incontroller file do the same as you di register now the login controller function to be put in login auth route login route and finally when you make changes and give two input in postman email and password and check either you woill be logged in or else it will say invalid email or password.
+remove the token and then try to login it should set the cookie if it is working properly
+
+*.ENV REQUIRING SHOULD BE DONE IN SERVER FILE NETHER IN APP.JS FILE NOR IN CONROLLER FILE* 
+mongodb uri also place in .env
+
+3) api will be logout api
+the only thing you will be doin in the controller is use the clearCookiefunction which clears the cookie present dotuse "token","" that will still not work just use clearToken function thats it 
+
+now we are done with the user auth now we have to do the food partner auth that is apis
+
+so before buiolding the apis for the food partner let us create the model for them first!
+creating model file foodpartner.model.js
+
+the schema has only three fields email password and name and then create a model for the same and then export the model
+
+then now go to the controller to create apis for the food partner
+
+so in the auth controller file require the model you created for the user.
+
+and the create a register route for the food partner 
+
+similarly as you did the routes for registering the user do for the food partner literally the same thing only change is the name anthen make sure you export the controls to place them back in the routes.
+got to auth.routes.js
+then create the routes for all the functionalities.
+
+now the apis areready for the user and the food partner 
+
+
+
+
+
+
+NOW WE ARE WORKING TO ADD THE FOOD FOR WHICH WE HAVE TO CREATE ANOTHER API AND ALSO ANOTHER MODEL TO BE BUILT OR DESIGNED
+
+first we will create the model
+   food.js
+   the required fields are mentioned their as soon as we are done with the schema model we are creating route for this.
+in this food route the basic setup you are going to do is:
+
+
+const express = require('express');
+const router = express.Router();
+module.exports = router;   
+
+after this we have to go to our app.js 
+require the route exported there
+and give prefix to our routes that will be created like 
+/api/auth
+we will be doing 
+/api/food
+
+so now there should be a route which should add the food item into our database
+
+the default / route should be protected and there shouold be a middleware to protect this route so we have to create a folder middleware and file auth.middleware.js
+
+there you should require the foodpartner model for which we are building the secured route
+
+go inside that file which is been created for the middleware and it has self documentation inside it.
+and then export the middleware from that file.
+
+create a controller file called food.controller.js what is the use of this controller andre
+it is for frontend part where the food partner will upload the video and the description of the food and name will all be inputted and then those data are stored in our database 
+this is the template you will follow to create the controller
+
+const foodModel = require('../models/food.model');
+async function CreateFood(req,res){
+}
+
+module.exports = {
+    createFood
+}
+
+now go back to food routes and then require this food controller and the required food controller to be placed inside that / route
+
+router.post("/",foodController.createFood) thiis is the new routewhere the logic to this route lies in where it lies in foodController but we alsoknow that thisroute should be protected so we have to add the middleware to make it protected.
+
+so require that middleware in routes folder
+
+router.post("/",authMiddleware.authFoodPartnerMiddleware,foodController.createFood)
+
+finally all the required things are used in this api the middleware and the control.
+
+now middleware has req.foodPartner field which is passed on to the controller so in the controller we already have access to this data
+
+so nowfor the data that is the video we have to upload we can get it from pexels
+download the video which you want and testthis route because we are done with the middleware so if the foodPartner is not logged in it should not allow to post
+when i sent the requesti got the foodPartner must be logged in first message so it i working fine
+
+now if we say thesethings inside the food controller
+console.log(req.foodPartner);
+res.send("Food item created")
+so for these to workimust be logged in first so i will make the foodPrtner log in using the auth foodPartner route and then try again to get back to the same route now it should say Food item created    
+
+but we have sent any data to be stored in the database so what are all things we have to send the food name description and the video right?
+but the video cant be sent in raw format we have to send it as form-data
+
+select the key to be video and file format and then for value place the video url
+then for another key description as description itself and name to be test meal so now we are sending the data from the frontend now if we say console.log req.body in our controller and hit the route again then will we get this information in our console nooooo
+we get undefined becase the video format wont be able to directly accessed by the server so we need multer for this.
+install multer and then go to foodRoutes and require there
+after rrequiring the multer do this
+ 
+ const upload = multer({
+    storage: multer.memoryStorage()
+})
+
+and then go back to the / route and add this there upload.single("video") because the name given to the input which is in multipart form data form.
+
+so now what is multer why do we require it and why do we say multer.memoryStorage and store in upload and then put it into our route yyyyyy??
+
+
+Express server wont be able to read any file like it can be image pdf or video or any format so to read this it requires a package which is known as multer.
+Now after defining the multer the response in the console for request body we get
+
+server is running in the port 3000
+MongoDB connected
+{
+  _id: new ObjectId('69272f8d1b80a09caef2b585'),
+  name: 'food1',
+  email: 'food1@gmail.com',
+  password: '$2b$10$8Se2HtRIE5nOXiIoKpRMoeSrZNfCq/00GisPRghtvVUsiMVAU.OOK',
+  __v: 0
+}
+[Object: null prototype] {
+  name: 'test meal',
+  description: 'test description'
+}
+
+see here we can see the description and name can be seen here but file not visible is it not coming, no it is but cant access file through req.body we need req.file
+if we console req.file then we get the below data along with req.body (consoling both the req.body and req.file)
+
+[Object: null prototype] {
+  name: 'test meal',
+  description: 'test description'
+}
+{
+  fieldname: 'video',
+  originalname: '14000992_1080_1920_30fps.mp4',
+  encoding: '7bit',
+  mimetype: 'video/mp4',
+  buffer: <Buffer 00 00 00 1c 66 74 79 70 69 73 6f 35 00 00 02 00 69 73 6f 35 69 73 6f 36 6d 70 34 31 00 00 03 2a 6d 6f 6f 76 00 00 00 6c 6d 76 68 64 00 00 00 00 00 00 ... 2462675 more bytes>,   
+  size: 2462725
+}
+now we can see all the data we sent from the frontend reached the server and we can view it in our console too!
+(buffer is the actual data in the form of 0s and 1s)
+
+now we cant store the files in our server or we cant save in our ssd we need a cloud service provider to save all the files so that the server should be able to access the data from that cloud stoarge whenever required.
+
+so cloud service provider we are using is image kit
+sign up or login then go to developer options in the side nav bar 
+in the developer options we get the keys public key and private key and when was it created
+
+it will give you a url if you use that url you will get the image or video or whatever the file you have uploaded
+
+go to .env file and then mention this parameters 
+IMAGEKIT_PUBLIC_KEY
+IMAGEKIT_PRIVATE_KEY
+IMAGEKIT_URL_ENDPOINT 
+
+SO THE PRIVATE KEY SHOULD BE CONFIDENTIAL BECAUSE IF IT IS allowed for public usage they can upload or delete anything in your cloud storage which may cost you after some limit
+
+now go to the imagekit docs  --> nodejs
+
+first install the imagekit and then create a folder services inside that create  a file called storage.service.js
+
+why do we make this file for a particular cloud service?
+
+it is because there a lot of cloud service providers like aws s3 cloudynary and many more...
+So if i change my mind and want to use any other service from a different cloud service provider i can just make changes in this file not disturbing the rest of folder structure
+
+now go inisde the file and give the public private and urls and then create a function which is imagekit.upload which will require two fields file and fileName
+the buffer which multer gave is itself the file...!
+and then after this we have to export it from here
+now go back to food controller and then require the storage service there
+and now it should be accessible as storageService.uploadFile 
+
+now  here we are:
+
+  const fileUploadResult = await storageService.uploadFile(req.file.buffer,)  
+for this we want a UUID which is a unique id generator which would never matchwith any other uuid 
+so go to uuid generator and then copy the id and then come back and download a package named uuid
+and then require it and then call that function inside fileUploadResult and then we will just console it and see first and then we can use it store 
+so if we console now we can see that there is a url soif we copy that url and paste it in the browser we get the video playing
+
+now we create a foodItem in the database using the model which is required and then we will send the response that a food is created successfully.
+
+so what we are doing is we are uploading a file from the frontend : name, video, description
+which goes to an api called /api/food
+the backend handles it and it is uploaded using storage services which gives us the url which can be stored in our database the foodPartner ID comes from the req.body 
+
+(TO MAKE THE APPLICATION MORE GOOD WE CAN USE DAO FILE AND EXPRESS VALIDATOR TO TAKE THE PRODUCTION TO NEXT LEVEL)
+
+so moving on to the next api which is for the user that is when the user keep on scrolling new reel or video should come so for that we are creating this api.
+this get route is also protected but cant use the same middleware we have to create a new one!
+
+so go middlewares folder auth.middleware.js
+inside this file and start creating another middleware.
+as this middleware is for the user we should also require the user model
+
+now create another middleware for the user what we will be doing here is we get the token from cookies to the token variable and see if token exists.. if token doesnt exist then send the message first you have to login. If the token is present...
+
+and then we will be verifying with jwt the token and jwt secret if it is alright then we will give the obect into decoded.
+now from the decoded id we will befinding the required user and then for req.user we will be putting the user.
+and then we will be passing the control but if there is an error it is caught which means jwt verified that it was not the valid token.
+
+now go back to food routes
+//GET /api/food {protected}
+router.get("/",authMiddleware.authUserMiddleware,
+    foodController.getFoodItems
+)
+this is the route but we havent created the controller yet that is getFoodItems we havent prepared this controller yet we will be doing tht now.
+getFoodItems is the controller name and we will use find function on the food model and get all the food items from foodModel 
+no constraints for finding or searching because it has to display all the food items
+
+so now we are done with 8 apis
+user register login logout
+food partner register login logout
+food items post sand fetch
+now we can start with the frontend and whenever it is required we can create apis there itself
